@@ -8,11 +8,13 @@ import BotpressChat from "@/components/BotpressChat";
 import ScrollReveal from "@/components/ScrollReveal";
 import VoiceOrb from "@/components/VoiceOrb";
 import ContactForm from "@/components/ContactForm";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 export default function Home() {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [contactType, setContactType] = useState<'default' | 'consultation'>('default');
+  const [isMuted, setIsMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const openContact = (type: 'default' | 'consultation' = 'default') => {
     setContactType(type);
@@ -94,14 +96,33 @@ export default function Home() {
                 <div className="absolute inset-0 z-0 opacity-60">
                   <VoiceOrb />
                 </div>
-                <video 
-                  src="/videos/lina-demo.mp4" 
-                  className="relative z-10 w-full h-auto object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-700 mix-blend-lighten"
-                  loop
-                  muted={false}
-                  playsInline
-                  controls={true}
-                />
+                <div className="relative">
+                  <video 
+                    ref={videoRef}
+                    src="/videos/lina-demo.mp4" 
+                    className="relative z-10 w-full h-auto object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-700 mix-blend-lighten"
+                    loop
+                    autoPlay
+                    muted={isMuted}
+                    playsInline
+                    controls={true}
+                  />
+                  {isMuted && (
+                    <button
+                      onClick={() => {
+                        setIsMuted(false);
+                        if (videoRef.current) {
+                          videoRef.current.muted = false;
+                          videoRef.current.play();
+                        }
+                      }}
+                      className="absolute bottom-4 left-4 z-30 flex items-center gap-2 px-4 py-2 rounded-full bg-primary/90 hover:bg-primary text-white text-sm font-bold shadow-lg backdrop-blur-sm transition-all duration-300 animate-pulse"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                      Ton einschalten
+                    </button>
+                  )}
+                </div>
                 
                 {/* Floating UI Elements - Futuristic Style */}
                 <div className="absolute top-4 right-4 md:top-8 md:right-8 glass-panel p-3 md:p-4 rounded-lg shadow-lg border border-primary/20 z-20 max-w-[160px] md:max-w-none pointer-events-none">
